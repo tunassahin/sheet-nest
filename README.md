@@ -8,7 +8,7 @@ Try it in the browser at [tunasahin.com/projects/sheet-nest](https://tunasahin.c
 
 ![the same batch nested as bounding boxes and as true shapes](docs/nests.png)
 
-*103 parts on a 1000 mm wide sheet, 3 mm apart. Same search, same time; the only difference is whether a part is treated as its bounding box or as its real shape.*
+*103 parts on a 1000 mm wide sheet, 3 mm apart. The search is the same; the only difference is whether a part is treated as its bounding box or as its real shape.*
 
 ## The worked example
 
