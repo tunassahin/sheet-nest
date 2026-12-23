@@ -1,8 +1,8 @@
-# sheet-nest — how many parts fit on the sheet?
+# sheet-nest
 
 ![tests](https://github.com/tunassahin/sheet-nest/actions/workflows/tests.yml/badge.svg)
 
-A small, tested Python library that **nests sheet parts by their true shape**: L-shaped brackets interlock, triangles pair up, and small parts go into the openings of large ones. It reads DXF files, keeps the gap your machine needs between parts, and writes the nested sheet back as a DXF with true arcs.
+How many parts fit on the sheet? This library nests sheet parts by their real shape, so L-shaped brackets interlock and small parts go into the openings of large ones. It reads DXF files, keeps the gap your machine needs between parts, and writes the nested sheet back as a DXF with true arcs.
 
 Try it in the browser at [tunasahin.com/projects/sheet-nest](https://tunasahin.com/projects/sheet-nest/): drop your own DXF files, set the quantities and the sheet, download the result. The files are never uploaded; the page runs a line-by-line JavaScript port that gives the same nests.
 
@@ -21,14 +21,14 @@ A batch of seven parts (5 frames, 14 brackets, 16 gussets, 6 flanges, 12 hooks, 
 | True shapes, sorted by size | 1675 mm | 63.3 % | 39.4 kg |
 | **True shapes, 1000 search steps** | **1588 mm** | **66.8 %** | **37.4 kg** |
 
-**Nesting by shape saves a quarter of the steel** on this batch, 12.8 kg of 50. Most of it comes from parts interlocking; the openings of the frames and flanges give another 6 %.
+Nesting by shape saves a quarter of the steel on this batch, 12.8 kg of 50. Most of it comes from parts interlocking; the openings of the frames and flanges give another 6 %.
 
 ## How it works
 
-1. **Bits instead of polygons.** Each part is put on a grid, and a cell counts as occupied if any point of the part, grown by half the gap, touches it. Two parts whose cells don't overlap are therefore always at least one gap apart. The grid can waste up to a cell per contact, but it can never let two parts touch.
-2. **All positions at once.** A row of the sheet is one long integer. The question "at which x would this part hit something?" becomes a few shifts and ORs per row, answered for every x at the same time. Runs of cells are collected by powers of two, so a row costs two shifts however wide the part is.
-3. **Bottom-left placement.** Each part goes to the lowest, then leftmost free place, in whichever allowed rotation ends lowest. Openings need no special case: they are just free cells.
-4. **Search.** Four sorted orders first (area, longest side, box area, shortest side), then a hill climb that moves parts in the order or forces a rotation and keeps what is not worse.
+1. Each part is put on a grid, and a cell counts as occupied if any point of the part, grown by half the gap, touches it. Two parts whose cells don't overlap are therefore always at least one gap apart. The grid can waste up to a cell per contact, but it never lets two parts touch.
+2. A row of the sheet is one long integer. The question "at which x would this part hit something?" becomes a few shifts and ORs per row, answered for every x at the same time. Runs of cells are collected by powers of two, so a row costs two shifts however wide the part is.
+3. Each part goes to the lowest, then leftmost free place, in whichever allowed rotation ends lowest. Openings need no special case: they are just free cells.
+4. The search tries four sorted orders first (area, longest side, box area, shortest side), then a hill climb that moves parts in the order or forces a rotation and keeps what is not worse.
 
 The result is checked by a separate function that knows nothing about the grid: it measures the exact distance between the polygons.
 
@@ -49,7 +49,7 @@ The result is checked by a separate function that knows nothing about the grid: 
 | dighe1 (jigsaw) | 16 | 154 | 130 | 100 | 30 % | 21 s |
 | dighe2 (jigsaw) | 10 | 155 | 136 | 100 | 36 % | 12 s |
 
-The best known lengths are the records of [sparrow](https://github.com/JeroenGar/sparrow) (Gardeyn, Vanden Berghe and Wauters, 2025), a state-of-the-art solver written in Rust; for the two jigsaws they are the optimum by construction. **On ordinary parts this library is about 10 % behind the state of the art.** On jigsaws, where every piece has exactly one right place, a bottom-left search is simply the wrong tool.
+The best known lengths are the records of [sparrow](https://github.com/JeroenGar/sparrow) (Gardeyn, Vanden Berghe and Wauters, 2025), a specialised solver written in Rust; for the two jigsaws they are the optimum by construction. On ordinary parts this library is about 10 % behind the records. In a jigsaw every piece has exactly one right place, and a bottom-left search has no way to find it.
 
 ## What's inside
 
